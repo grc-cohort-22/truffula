@@ -116,7 +116,7 @@ public class TruffulaPrinter {
 
   /* Output with command: $ java src/App.java -nc -h src
 
-    src
+    src/
       AlphabeticalFileSorter.java
       App.java
       ColorPrinter.java
@@ -127,7 +127,7 @@ public class TruffulaPrinter {
       TruffulaPrinter.java
       TruffulaPrinterTest.java
 
-    Personal todo: Implement the folders to have / at end.
+    Personal todo: 4/12 - Implement the folders to have / at end. 4/13 - DONE
   */
 
   private void printTreeHelper(File file, int depth) {
@@ -137,7 +137,11 @@ public class TruffulaPrinter {
       indent.append("   ");
     }
 
-    out.println(indent.toString() + file.getName());
+    if(file.isDirectory()){
+      out.println(indent.toString() + file.getName() + "/");
+    } else {
+      out.println(indent.toString() + file.getName());
+    }
 
     if(file.isFile()){
       return;
