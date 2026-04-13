@@ -117,6 +117,7 @@ public class TruffulaPrinter {
   /* Output with command: $ java src/App.java -nc -h src
 
     src/
+      .testhiddenconsole
       AlphabeticalFileSorter.java
       App.java
       ColorPrinter.java
@@ -127,13 +128,18 @@ public class TruffulaPrinter {
       TruffulaPrinter.java
       TruffulaPrinterTest.java
 
-    Personal todo: 4/12 - Implement the folders to have / at end. 4/13 - DONE
+    Personal todo: 
+    4/12 - Implement the folders to have / at end. 4/13 - DONE
+    4/13 - make it so testhiddenconsole doesn't show up when -h is used.
+    * Doesn't return true on the -h call to show the hidden.
   */
 
   private void printTreeHelper(File file, int layer) {
-    if(file.isHidden()){
+    if((file.isHidden() || file.getName().startsWith(".")) && !options.isShowHidden()){
       return;
     }
+
+    //out.println("DEBUG showHidden: " + options.isShowHidden());
 
     if(file.isDirectory()){
       out.println(indent(layer) + file.getName() + "/");

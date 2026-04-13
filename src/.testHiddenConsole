@@ -1,0 +1,31 @@
+## THIS IS A TEST FOR THE CONSOLE COMMAND 
+* java src/app.java -nc src
+
+OUTPUT : 
+
+    src/
+        AlphabeticalFileSorter.java
+        App.java
+        ColorPrinter.java
+        ColorPrinterTest.java
+        ConsoleColor.java
+        TruffulaOptions.java
+        TruffulaOptionsTest.java
+        TruffulaPrinter.java
+        TruffulaPrinterTest.java
+
+* $ java src/app.java -nc -h src
+
+OUTPUT : 
+
+    src/
+        .testHiddenConsole
+        AlphabeticalFileSorter.java
+        App.java
+        ColorPrinter.java
+        ColorPrinterTest.java
+        ConsoleColor.java
+        TruffulaOptions.java
+        TruffulaOptionsTest.java
+        TruffulaPrinter.java
+        TruffulaPrinterTest.java
