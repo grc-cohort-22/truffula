@@ -198,8 +198,27 @@ public class TruffulaPrinterTest {
     String output = baos.toString();
 
     assertTrue(output.contains("file.txt"));
-    // This test fails because there are not enough spaces when checking showing indentation shows the depth
+    // This test fails because there are not enough spaces when checking showing indentation shows the layer
     // assertFalse(output.contains("  file.txt"));
     assertFalse(output.contains("    file.txt"));
+    }
+
+    @Test
+    public void emptyFolderTest(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder/");
+        myFolder.mkdir();
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, true, true);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+
+        printer.printTree();
+
+        String output = baos.toString();
+
+        assertTrue(output.contains("myFolder"));
     }
 }
