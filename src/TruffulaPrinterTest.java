@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TruffulaPrinterTest {
@@ -176,5 +177,29 @@ public class TruffulaPrinterTest {
 
         assertTrue(output.contains("myFolder"));
         assertTrue(output.contains("   file.txt"));
+    }
+
+    @Test
+    public void testIsFile(@TempDir File tempDir) throws IOException {
+    File myFolder = new File(tempDir, "myFolder/");
+    myFolder.mkdir();
+
+    File file = new File(myFolder, "file.txt");
+    file.createNewFile();
+    TruffulaOptions options = new TruffulaOptions(myFolder, true, true);
+
+    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    PrintStream ps = new PrintStream(baos);
+
+    TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+
+    printer.printTree();
+
+    String output = baos.toString();
+
+    assertTrue(output.contains("file.txt"));
+    // This test fails because there are not enough spaces when checking showing indentation shows the depth
+    // assertFalse(output.contains("  file.txt"));
+    assertFalse(output.contains("    file.txt"));
     }
 }

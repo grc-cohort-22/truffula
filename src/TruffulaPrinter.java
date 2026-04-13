@@ -130,17 +130,11 @@ public class TruffulaPrinter {
     Personal todo: 4/12 - Implement the folders to have / at end. 4/13 - DONE
   */
 
-  private void printTreeHelper(File file, int depth) {
-    StringBuilder indent = new StringBuilder();
-
-    for(int i = 0; i < depth; i++) {
-      indent.append("   ");
-    }
-
+  private void printTreeHelper(File file, int layer) {
     if(file.isDirectory()){
-      out.println(indent.toString() + file.getName() + "/");
+      out.println(indent(layer) + file.getName() + "/");
     } else {
-      out.println(indent.toString() + file.getName());
+      out.println(indent(layer) + file.getName());
     }
 
     if(file.isFile()){
@@ -152,7 +146,15 @@ public class TruffulaPrinter {
     if(neighbors == null) return;
 
     for(File neighbor : neighbors) {
-      printTreeHelper(neighbor, depth + 1);
+      printTreeHelper(neighbor, layer + 1);
     }
+  }
+
+  private StringBuilder indent(int layer) {
+    StringBuilder indent = new StringBuilder();
+    for(int i = 0; i < layer; i++) {
+      indent.append("   ");
+    }
+    return indent;
   }
 }

@@ -39,6 +39,7 @@ PLEASE MAKE FREQUENT COMMITS AS YOU FILL OUT THIS FILE.
 * Test formatting
 * Test oporating system
 * Test hidden files
+* Test if we have a file in case
 
 ## AlphabeticalFileSorter.java
 
