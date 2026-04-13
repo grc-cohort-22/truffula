@@ -149,4 +149,32 @@ public class TruffulaPrinterTest {
         // Assert that the output matches the expected output exactly
         assertEquals(expected.toString(), output);
     }
+
+    //Wave 4 assistance tester
+    @Test
+    public void testPrintTree_Wavefour(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder/");
+        //assertEquals(tempDir, myFolder.getParentFile());
+        myFolder.mkdir();
+
+        File file = new File(myFolder, "file.txt");
+        //assertEquals(myFolder, file.getParentFile());
+        file.createNewFile();
+
+        //Showhidden and useColor don't matter for this test.
+        TruffulaOptions options = new TruffulaOptions(myFolder, true, true);
+        
+        // Capture output using a custom PrintStream
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+        
+        printer.printTree();
+
+        String output = baos.toString();
+
+        assertTrue(output.contains("myFolder"));
+        assertTrue(output.contains("   file.txt"));
+    }
 }

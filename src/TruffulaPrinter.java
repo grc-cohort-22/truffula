@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
 
@@ -7,7 +8,6 @@ import java.util.List;
  * in a case-insensitive manner and cycling through colors for visual clarity.
  */
 public class TruffulaPrinter {
-  
   /**
    * Configuration options that determine how the tree is printed.
    */
@@ -111,8 +111,44 @@ public class TruffulaPrinter {
     // - For Wave 6: Use AlphabeticalFileSorter
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
+    printTreeHelper(options.getRoot(), 0);
+  }
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
+  /* Output with command: $ java src/App.java -nc -h src
+
+    src
+      AlphabeticalFileSorter.java
+      App.java
+      ColorPrinter.java
+      ColorPrinterTest.java
+      ConsoleColor.java
+      TruffulaOptions.java
+      TruffulaOptionsTest.java
+      TruffulaPrinter.java
+      TruffulaPrinterTest.java
+
+    Personal todo: Implement the folders to have / at end.
+  */
+
+  private void printTreeHelper(File file, int depth) {
+    StringBuilder indent = new StringBuilder();
+
+    for(int i = 0; i < depth; i++) {
+      indent.append("   ");
+    }
+
+    out.println(indent.toString() + file.getName());
+
+    if(file.isFile()){
+      return;
+    }
+
+    File[] neighbors = file.listFiles();
+
+    if(neighbors == null) return;
+
+    for(File neighbor : neighbors) {
+      printTreeHelper(neighbor, depth + 1);
+    }
   }
 }
