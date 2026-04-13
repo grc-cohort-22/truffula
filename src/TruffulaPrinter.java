@@ -131,6 +131,10 @@ public class TruffulaPrinter {
   */
 
   private void printTreeHelper(File file, int layer) {
+    if(file.isHidden()){
+      return;
+    }
+
     if(file.isDirectory()){
       out.println(indent(layer) + file.getName() + "/");
     } else {

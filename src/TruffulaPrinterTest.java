@@ -221,4 +221,26 @@ public class TruffulaPrinterTest {
 
         assertTrue(output.contains("myFolder"));
     }
+
+    @Test
+    public void testPrintTree_HiddenFiles(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder/");
+        myFolder.mkdir();
+
+        createHiddenFile(myFolder, ".hidden.txt");
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, true);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+
+        printer.printTree();
+
+        String output = baos.toString();
+
+        assertTrue(output.contains("myFolder"));
+        assertFalse(output.contains(".hidden.txt"));
+    }
 }
