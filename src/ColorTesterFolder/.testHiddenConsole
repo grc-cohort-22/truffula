@@ -29,3 +29,24 @@ OUTPUT :
         TruffulaOptionsTest.java
         TruffulaPrinter.java
         TruffulaPrinterTest.java
+
+## In the folder it test the color 
+
+* DEFAULT COLOR SEQUENCE WHITE, PURPLE, YELLOW
+
+java src/app.java -h src
+
+OUTPUT : 
+
+    src/
+        AlphabeticalFileSorter.java
+        App.java
+        ColorPrinter.java
+        ColorPrinterTest.java
+        ColorTester/
+            .testHiddenConsole
+        ConsoleColor.java
+        TruffulaOptions.java
+        TruffulaOptionsTest.java
+        TruffulaPrinter.java
+        TruffulaPrinterTest.java

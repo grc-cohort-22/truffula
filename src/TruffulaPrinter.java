@@ -139,6 +139,16 @@ public class TruffulaPrinter {
       return;
     }
 
+    if(options.isUseColor()) {
+      if(layer % 3 == 1) {
+        out.setCurrentColor(ConsoleColor.PURPLE);
+      } else if (layer % 3 == 2) {
+        out.setCurrentColor(ConsoleColor.YELLOW);
+      }
+    } else {
+      out.setCurrentColor(ConsoleColor.WHITE);
+    }
+
     //out.println("DEBUG showHidden: " + options.isShowHidden());
 
     if(file.isDirectory()){
