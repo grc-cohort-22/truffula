@@ -101,10 +101,39 @@ public class TruffulaOptions  {
    * @throws FileNotFoundException if the directory cannot be found or if the path points to a file
    */
   public TruffulaOptions(String[] args) throws IllegalArgumentException, FileNotFoundException {
-    // TODO: Replace the below lines with your implementation
-    root = null;
-    showHidden = false;
-    useColor = false;
+    if(args == null || args.length == 0) throw new IllegalArgumentException("Path arg is required.");
+  
+    String lastArg = args[args.length-1];
+    if(lastArg.equals("-h") || lastArg.equals("-nc")) {
+      throw new IllegalArgumentException("Path arg is required.");
+    }
+
+    //defaults
+    File rootFolder = new File(lastArg);
+    boolean showHiddenFiles = false;
+    boolean useColoredText = true;
+
+
+    for(int i = 0; i < args.length-1; i++) {
+      String arg = args[i];
+
+      if(arg.equals("-h")) {
+        showHiddenFiles = true;
+      } else if(arg.equals("-nc")) {
+        useColoredText = false;
+      } else {
+        throw new IllegalArgumentException("Unknown arguments provided.");
+      }
+    }
+
+    if(!rootFolder.exists()) throw new FileNotFoundException("Path does not exist.");
+    if(!rootFolder.isDirectory()) throw new FileNotFoundException("Path is not a directory.");
+
+    this.root = rootFolder;
+    this.showHidden = showHiddenFiles;
+    this.useColor = useColoredText;
+
+
   }
 
   /**
