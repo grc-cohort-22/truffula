@@ -1,3 +1,5 @@
+import java.io.Console;
+import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
 
@@ -103,16 +105,46 @@ public class TruffulaPrinter {
    *    zebra.txt
    */
   public void printTree() {
-    // TODO: Implement this!
-    // REQUIRED: ONLY use java.io, DO NOT use java.nio
-    
     // Hints:
     // - Add a recursive helper method
     // - For Wave 6: Use AlphabeticalFileSorter
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
+    boolean isHidden = options.isShowHidden();
+    boolean showColor = options.isUseColor();
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
+    printTreeHelper(options.getRoot(), "", isHidden, showColor);
+  }
+
+  private void printTreeHelper(File file, String indent, boolean showHidden, boolean showColor) {
+    if (file == null || (file.isHidden() && !showHidden)) {
+        return;
+    }
+
+    if(showColor){
+      out.setCurrentColor(cycleColor(indent.length()));
+    }
+
+
+    if (file.isDirectory()) {
+        out.println(indent + file.getName() + "/");
+        
+        File[] filesList = file.listFiles(); 
+        if (filesList != null) {
+            AlphabeticalFileSorter.sort(filesList); 
+            
+            for (File child : filesList) { 
+                printTreeHelper(child, indent + "   ", showHidden, showColor);
+            }
+        }
+    } 
+    else {
+        out.println(indent + file.getName());
+    }
+}
+
+  private ConsoleColor cycleColor(int count){
+    int colorIndex = (count / 3) % colorSequence.size();
+    return colorSequence.get(colorIndex);
   }
 }
