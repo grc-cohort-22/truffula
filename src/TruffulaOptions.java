@@ -99,12 +99,44 @@ public class TruffulaOptions  {
    * @param args command-line arguments in the format [-h] [-nc] path
    * @throws IllegalArgumentException if unknown arguments are provided or the path is missing
    * @throws FileNotFoundException if the directory cannot be found or if the path points to a file
+   * 
+   * test example : String[] args = {"-nc", "-h", directoryPath};
+   * 
+   * Check flag, then check path, then set fields accordingly.
+   * Test: 
+   *  - Flag
+   *  - Path
+   *  - Directory
+   *  - Working
    */
   public TruffulaOptions(String[] args) throws IllegalArgumentException, FileNotFoundException {
     // TODO: Replace the below lines with your implementation
-    root = null;
-    showHidden = false;
-    useColor = false;
+    boolean showHiddenTemp = false;
+    boolean useColorTemp = true;
+
+    for(int i = 0; i < args.length - 1; i++) {
+      if(args[i].equals("-nc")){
+        useColorTemp = false;
+      } else if(args[i].equals("-h")){
+        showHiddenTemp = true;
+      } else {
+        throw new IllegalArgumentException("Unknown argument: " + args[i]);
+      }
+    }
+
+    showHidden = showHiddenTemp;
+    useColor = useColorTemp;
+
+    String path = args[args.length - 1];
+    File file = new File(path);
+
+    if(!file.exists()) {
+      throw new FileNotFoundException("Directory not found: " + path);
+    } else if(!file.isDirectory()){
+      throw new FileNotFoundException("Path is not a directory: " + path);
+    }
+
+    root = file;
   }
 
   /**

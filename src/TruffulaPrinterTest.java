@@ -11,7 +11,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class TruffulaPrinterTest {
 
@@ -149,4 +151,214 @@ public class TruffulaPrinterTest {
         // Assert that the output matches the expected output exactly
         assertEquals(expected.toString(), output);
     }
+
+    //Wave 4 assistance tester
+    @Test
+    public void testPrintTree_Wavefour(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder/");
+        //assertEquals(tempDir, myFolder.getParentFile());
+        myFolder.mkdir();
+
+        File file = new File(myFolder, "file.txt");
+        //assertEquals(myFolder, file.getParentFile());
+        file.createNewFile();
+
+        //Showhidden and useColor don't matter for this test.
+        TruffulaOptions options = new TruffulaOptions(myFolder, true, true);
+        
+        // Capture output using a custom PrintStream
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+        
+        printer.printTree();
+
+        String output = baos.toString();
+
+        assertTrue(output.contains("myFolder"));
+        assertTrue(output.contains("   file.txt"));
+    }
+
+    @Test
+    public void testIsFile(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder/");
+        myFolder.mkdir();
+
+        File file = new File(myFolder, "file.txt");
+        file.createNewFile();
+        TruffulaOptions options = new TruffulaOptions(myFolder, true, true);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+
+        printer.printTree();
+
+        String output = baos.toString();
+
+        assertTrue(output.contains("file.txt"));
+        // This test fails because there are not enough spaces when checking showing indentation shows the layer
+        // assertFalse(output.contains("  file.txt"));
+        assertFalse(output.contains("    file.txt"));
+    }
+
+    @Test
+    public void emptyFolderTest(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder/");
+        myFolder.mkdir();
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, true, true);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+
+        printer.printTree();
+
+        String output = baos.toString();
+
+        assertTrue(output.contains("myFolder"));
+    }
+
+    @Test
+    public void testPrintTree_HiddenFiles(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder/");
+        myFolder.mkdir();
+
+        createHiddenFile(myFolder, ".hidden.txt");
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, true);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+
+        printer.printTree();
+
+        String output = baos.toString();
+
+        assertTrue(output.contains("myFolder"));
+        assertFalse(output.contains(".hidden.txt"));
+    }
+
+    @Test
+    public void testPrintTree_HiddenFilesShown(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder/");
+        myFolder.mkdir();
+
+        createHiddenFile(myFolder, ".hidden.txt");
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, true, true);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+
+        printer.printTree();
+
+        String output = baos.toString();
+
+        assertTrue(output.contains("myFolder"));
+        assertTrue(output.contains(".hidden.txt"));
+    }
+
+    @Test
+    public void testPrintTree_UsesColor(@TempDir File tempDir) throws IOException {
+        File root = new File(tempDir, "root");
+        root.mkdir();
+
+        File file = new File(root, "file.txt");
+        file.createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(root, true, true); // color ON
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+
+        printer.printTree();
+
+        String output = baos.toString();
+
+        assertTrue(output.contains(ConsoleColor.WHITE.toString()));
+        assertTrue(output.contains(ConsoleColor.PURPLE.toString()));
+    }
+
+    @Test
+    public void testPrintTree_AlphabeticalSorting(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir());
+
+        File a = new File(myFolder, "a.txt");
+        File b = new File(myFolder, "b.txt");
+        File c = new File(myFolder, "c.txt");
+        a.createNewFile();
+        b.createNewFile();
+        c.createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, false);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+        printer.printTree();
+
+        String output = baos.toString();
+
+        // Verify all three files appear in the output
+        assertTrue(output.contains("a.txt"), "a.txt should be in output");
+        assertTrue(output.contains("b.txt"), "b.txt should be in output");
+        assertTrue(output.contains("c.txt"), "c.txt should be in output");
+
+        int aIndex = output.indexOf("a.txt");
+        int bIndex = output.indexOf("b.txt");
+        int cIndex = output.indexOf("c.txt");
+
+        assertTrue(aIndex < bIndex, "a.txt should appear before b.txt");
+        assertTrue(bIndex < cIndex, "b.txt should appear before c.txt");
+    }
+
+    @Test
+    public void testPrintTree_AlphabeticalSortingSameChars(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir());
+
+        File a = new File(myFolder, "ba.txt");
+        File b = new File(myFolder, "bb.txt");
+        File c = new File(myFolder, "bc.txt");
+        a.createNewFile();
+        b.createNewFile();
+        c.createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, false);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+        printer.printTree();
+
+        String output = baos.toString();
+
+        // Verify all three files appear in the output
+        assertTrue(output.contains("ba.txt"), "ba.txt should be in output");
+        assertTrue(output.contains("bb.txt"), "bb.txt should be in output");
+        assertTrue(output.contains("bc.txt"), "bc.txt should be in output");
+
+        int aIndex = output.indexOf("ba.txt");
+        int bIndex = output.indexOf("bb.txt");
+        int cIndex = output.indexOf("bc.txt");
+
+        assertTrue(aIndex < bIndex, "ba.txt should appear before bb.txt");
+        assertTrue(bIndex < cIndex, "bb.txt should appear before bc.txt");
+    }
+
+    
 }

@@ -84,9 +84,22 @@ public class ColorPrinter {
    * 
    * @param message the message to print
    * @param reset   if true, resets the color after printing; if false, keeps the current color
+   * 
+   * Console color holds 
+   * RESET("\033[0m");
+   *
+   * test case built in format: 
+   * ConsoleColor.RED + "I speak for the trees" + System.lineSeparator() + ConsoleColor.RESET;
    */
   public void print(String message, boolean reset) {
-    // TODO: Implement this!
+    //if reset
+    if(reset) {
+      //reset == true so we want to reset the color after printing
+      printStream.print(currentColor + message + ConsoleColor.RESET);
+    } else {
+      // !rest == false so we want to keep the current color after printing
+      printStream.print(currentColor + message);
+    }
   }
 
   /**

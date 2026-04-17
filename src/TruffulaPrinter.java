@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
 
@@ -7,7 +8,6 @@ import java.util.List;
  * in a case-insensitive manner and cycling through colors for visual clarity.
  */
 public class TruffulaPrinter {
-  
   /**
    * Configuration options that determine how the tree is printed.
    */
@@ -111,8 +111,74 @@ public class TruffulaPrinter {
     // - For Wave 6: Use AlphabeticalFileSorter
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
+    printTreeHelper(options.getRoot(), 0);
+  }
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
+  /* Output with command: $ java src/App.java -nc -h src
+
+    src/
+      .testhiddenconsole
+      AlphabeticalFileSorter.java
+      App.java
+      ColorPrinter.java
+      ColorPrinterTest.java
+      ConsoleColor.java
+      TruffulaOptions.java
+      TruffulaOptionsTest.java
+      TruffulaPrinter.java
+      TruffulaPrinterTest.java
+
+    Personal todo: 
+    4/12 - Implement the folders to have / at end. 4/13 - DONE
+    4/13 - make it so testhiddenconsole doesn't show up when -h is used.
+    * Doesn't return true on the -h call to show the hidden.
+  */
+
+  private void printTreeHelper(File file, int layer) {
+    if((file.isHidden() || file.getName().startsWith(".")) && !options.isShowHidden()){
+      return;
+    }
+
+    if(options.isUseColor()) {
+      if(layer % 3 == 1) {
+        out.setCurrentColor(ConsoleColor.PURPLE);
+      } else if (layer % 3 == 2) {
+        out.setCurrentColor(ConsoleColor.YELLOW);
+      } else {
+      out.setCurrentColor(ConsoleColor.WHITE);
+      }
+    } else if(!options.isUseColor()) {
+      out.setCurrentColor(ConsoleColor.WHITE);
+    }
+
+    //out.println("DEBUG showHidden: " + options.isShowHidden());
+
+    if(file.isDirectory()){
+      out.println(indent(layer) + file.getName() + "/");
+    } else {
+      out.println(indent(layer) + file.getName());
+    }
+
+    if(file.isFile()){
+      return;
+    }
+
+    File[] neighbors = file.listFiles();
+
+    if(neighbors == null) return;
+
+    AlphabeticalFileSorter.sort(neighbors);
+
+    for(File neighbor : neighbors) {
+      printTreeHelper(neighbor, layer + 1);
+    }
+  }
+
+  private StringBuilder indent(int layer) {
+    StringBuilder indent = new StringBuilder();
+    for(int i = 0; i < layer; i++) {
+      indent.append("   ");
+    }
+    return indent;
   }
 }
