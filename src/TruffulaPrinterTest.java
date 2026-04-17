@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TruffulaPrinterTest {
@@ -148,5 +149,113 @@ public class TruffulaPrinterTest {
 
         // Assert that the output matches the expected output exactly
         assertEquals(expected.toString(), output);
+    }
+
+    @Test
+    public void testPrintTree_SimpleStructure_NoColorNoOrder(@TempDir File tempDir) throws IOException {
+        // Build a flat directory structure:
+        // simpleFolder/
+        //    file1.txt
+        //    file2.txt
+
+        File simpleFolder = new File(tempDir, "simpleFolder");
+        assertTrue(simpleFolder.mkdir());
+
+        new File(simpleFolder, "file1.txt").createNewFile();
+        new File(simpleFolder, "file2.txt").createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(simpleFolder, false, false);
+
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(bytes);
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        printer.printTree();
+
+        String output = bytes.toString();
+
+        // Check structure is present without enforcing order or color
+        assertTrue(output.contains("simpleFolder/"), "Should contain root folder name");
+        assertTrue(output.contains("file1.txt"), "Should contain file1.txt");
+        assertTrue(output.contains("file2.txt"), "Should contain file2.txt");
+        assertTrue(output.contains("   file"), "Should have 3-space indentation");
+    }
+
+    @Test
+    public void testPrintTree_HiddenFilesNotShown_WhenShowHiddenFalse(@TempDir File tempDir) throws IOException {
+        // Build structure:
+        // testFolder/
+        //    visible.txt
+        //    .hidden.txt      ← should NOT appear
+        //    .hiddenSub/      ← should NOT appear (nor its contents)
+        //       secret.txt
+
+        File testFolder = new File(tempDir, "testFolder");
+        assertTrue(testFolder.mkdir());
+
+        new File(testFolder, "visible.txt").createNewFile();
+        createHiddenFile(testFolder, ".hidden.txt");
+
+        File hiddenSub = new File(testFolder, ".hiddenSub");
+        hiddenSub.mkdir();
+        if (isWindows()) {
+            Path path = Paths.get(hiddenSub.toURI());
+            Files.setAttribute(path, "dos:hidden", Boolean.TRUE, LinkOption.NOFOLLOW_LINKS);
+        }
+        new File(hiddenSub, "secret.txt").createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(testFolder, false, false);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        TruffulaPrinter printer = new TruffulaPrinter(options, new PrintStream(baos));
+        printer.printTree();
+
+        String output = baos.toString();
+
+        assertTrue(output.contains("testFolder/"),  "Should show root folder");
+        assertTrue(output.contains("visible.txt"),   "Should show visible file");
+        assertFalse(output.contains(".hidden.txt"),  "Should NOT show hidden file");
+        assertFalse(output.contains(".hiddenSub"),   "Should NOT show hidden directory");
+        assertFalse(output.contains("secret.txt"),   "Should NOT show contents of hidden directory");
+    }
+
+    @Test
+        public void testPrintTree_ColorCyclesByDepth(@TempDir File tempDir) throws IOException {
+        // Build structure:
+        // rootDir/
+        //    file.txt       ← depth 1: PURPLE
+        //    subDir/        ← depth 1: PURPLE
+        //       nested.txt  ← depth 2: YELLOW
+
+        File rootDir = new File(tempDir, "rootDir");
+        assertTrue(rootDir.mkdir());
+        new File(rootDir, "file.txt").createNewFile();
+        File subDir = new File(rootDir, "subDir");
+        assertTrue(subDir.mkdir());
+        new File(subDir, "nested.txt").createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(rootDir, false, true);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        TruffulaPrinter printer = new TruffulaPrinter(options, new PrintStream(baos));
+        printer.printTree();
+
+        String output = baos.toString();
+        String nl = System.lineSeparator();
+        String reset = ConsoleColor.RESET.toString();
+
+        // Root is depth 0: WHITE
+        assertTrue(output.contains(ConsoleColor.WHITE + "rootDir/" + nl + reset),
+            "Root should be WHITE");
+
+        // depth 1 items (file.txt and subDir/) should be PURPLE
+        assertTrue(output.contains(ConsoleColor.PURPLE + "   file.txt" + nl + reset),
+            "Depth 1 file should be PURPLE");
+        assertTrue(output.contains(ConsoleColor.PURPLE + "   subDir/" + nl + reset),
+            "Depth 1 directory should be PURPLE");
+
+        // depth 2 items (nested.txt) should be YELLOW
+        assertTrue(output.contains(ConsoleColor.YELLOW + "      nested.txt" + nl + reset),
+            "Depth 2 file should be YELLOW");
     }
 }

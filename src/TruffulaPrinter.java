@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
 
@@ -112,7 +113,40 @@ public class TruffulaPrinter {
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
+    File root = options.getRoot();
+    out.setCurrentColor(getColor(0));
+    out.println(root.getName() + "/");
+    printTree(root, "   ", 1);
+  }
+
+  private ConsoleColor getColor(int depth) {
+    if (!options.isUseColor()) return ConsoleColor.WHITE;
+    return colorSequence.get(depth % colorSequence.size());
+  }
+
+  private void printTree(File dir, String indent, int depth) {
+    File[] files = AlphabeticalFileSorter.sort(dir.listFiles());
+    if (files == null) return;
+    for (File file : files) {
+      if (!options.isShowHidden() && file.isHidden()) continue;
+      out.setCurrentColor(getColor(depth));
+      if (file.isDirectory()) {
+        out.println(indent + file.getName() + "/");
+        printTree(file, indent + "   ", depth + 1);
+      } else out.println(indent + file.getName());
+    }
+  }
+
+  public static void main(String[] args) throws Exception {
+    File dir = new File("/tmp/newDirectory");
+    dir.mkdir();
+    new File(dir, "helloWorld.txt").createNewFile();
+    new File(dir, "test.txt").createNewFile();
+    File sub = new File(dir, "subFolder");
+    sub.mkdir();
+    new File(sub, "sample.txt").createNewFile();
+    TruffulaOptions options = new TruffulaOptions(dir, false, true);
+    TruffulaPrinter printer = new TruffulaPrinter(options, System.out);
+    printer.printTree();
   }
 }
