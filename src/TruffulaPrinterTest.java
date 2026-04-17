@@ -289,4 +289,76 @@ public class TruffulaPrinterTest {
         assertTrue(output.contains(ConsoleColor.WHITE.toString()));
         assertTrue(output.contains(ConsoleColor.PURPLE.toString()));
     }
+
+    @Test
+    public void testPrintTree_AlphabeticalSorting(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir());
+
+        File a = new File(myFolder, "a.txt");
+        File b = new File(myFolder, "b.txt");
+        File c = new File(myFolder, "c.txt");
+        a.createNewFile();
+        b.createNewFile();
+        c.createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, false);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+        printer.printTree();
+
+        String output = baos.toString();
+
+        // Verify all three files appear in the output
+        assertTrue(output.contains("a.txt"), "a.txt should be in output");
+        assertTrue(output.contains("b.txt"), "b.txt should be in output");
+        assertTrue(output.contains("c.txt"), "c.txt should be in output");
+
+        int aIndex = output.indexOf("a.txt");
+        int bIndex = output.indexOf("b.txt");
+        int cIndex = output.indexOf("c.txt");
+
+        assertTrue(aIndex < bIndex, "a.txt should appear before b.txt");
+        assertTrue(bIndex < cIndex, "b.txt should appear before c.txt");
+    }
+
+    @Test
+    public void testPrintTree_AlphabeticalSortingSameChars(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir());
+
+        File a = new File(myFolder, "ba.txt");
+        File b = new File(myFolder, "bb.txt");
+        File c = new File(myFolder, "bc.txt");
+        a.createNewFile();
+        b.createNewFile();
+        c.createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, false);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+        printer.printTree();
+
+        String output = baos.toString();
+
+        // Verify all three files appear in the output
+        assertTrue(output.contains("ba.txt"), "ba.txt should be in output");
+        assertTrue(output.contains("bb.txt"), "bb.txt should be in output");
+        assertTrue(output.contains("bc.txt"), "bc.txt should be in output");
+
+        int aIndex = output.indexOf("ba.txt");
+        int bIndex = output.indexOf("bb.txt");
+        int cIndex = output.indexOf("bc.txt");
+
+        assertTrue(aIndex < bIndex, "ba.txt should appear before bb.txt");
+        assertTrue(bIndex < cIndex, "bb.txt should appear before bc.txt");
+    }
+
+    
 }
