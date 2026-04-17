@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
 
@@ -112,7 +113,40 @@ public class TruffulaPrinter {
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
+    printTreeHelper(options.getRoot(), 0);
+
+    //out.println("printTree was called!");
+    //out.println("My options are: " + options);
+  }
+
+  private void printTreeHelper(File file, int depth) {
+    if (!options.isShowHidden() && file.isHidden()) return;
+    
+    String indent = "";
+    for (int i = 0; i < depth; i++) {
+      indent += "   ";
+    }
+
+    if (options.isUseColor()) {
+      out.setCurrentColor(colorSequence.get(depth % colorSequence.size()));
+    } else {
+      out.setCurrentColor(ConsoleColor.WHITE);
+    }
+
+    if (file.isDirectory()) {
+      out.println(indent + file.getName() + "/");
+
+      File[] children = file.listFiles();
+
+      if (children != null) {
+        children = AlphabeticalFileSorter.sort(children);
+        
+        for (File child : children) {
+          printTreeHelper(child, depth + 1);
+        }
+      }
+    } else {
+      out.println(indent + file.getName());
+    }
   }
 }
