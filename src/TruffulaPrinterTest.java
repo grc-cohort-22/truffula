@@ -38,22 +38,26 @@ public class TruffulaPrinterTest {
      * On Unix-like systems, files prefixed with a dot (.) are treated as hidden.
      * On Windows, this method also sets the DOS "hidden" file attribute.
      * 
-     * You do not need to modify this method, but you SHOULD use it when creating hidden files
-     * for your tests. This will make sure that your tests work on both Windows and UNIX-like systems.
+     * You do not need to modify this method, but you SHOULD use it when creating
+     * hidden files
+     * for your tests. This will make sure that your tests work on both Windows and
+     * UNIX-like systems.
      *
      * @param parentFolder the directory in which to create the hidden file
-     * @param filename the name of the hidden file; must start with a dot (.)
+     * @param filename     the name of the hidden file; must start with a dot (.)
      * @return a File object representing the created hidden file
-     * @throws IOException if an I/O error occurs during file creation or attribute setting
-     * @throws IllegalArgumentException if the filename does not start with a dot (.)
+     * @throws IOException              if an I/O error occurs during file creation
+     *                                  or attribute setting
+     * @throws IllegalArgumentException if the filename does not start with a dot
+     *                                  (.)
      */
     private static File createHiddenFile(File parentFolder, String filename) throws IOException {
-        if(!filename.startsWith(".")) {
+        if (!filename.startsWith(".")) {
             throw new IllegalArgumentException("Hidden files/folders must start with a '.'");
         }
         File hidden = new File(parentFolder, filename);
         hidden.createNewFile();
-        if(isWindows()) {
+        if (isWindows()) {
             Path path = Paths.get(hidden.toURI());
             Files.setAttribute(path, "dos:hidden", Boolean.TRUE, LinkOption.NOFOLLOW_LINKS);
         }
@@ -64,17 +68,17 @@ public class TruffulaPrinterTest {
     public void testPrintTree_ExactOutput_WithCustomPrintStream(@TempDir File tempDir) throws IOException {
         // Build the example directory structure:
         // myFolder/
-        //    .hidden.txt
-        //    Apple.txt
-        //    banana.txt
-        //    Documents/
-        //       images/
-        //          Cat.png
-        //          cat.png
-        //          Dog.png
-        //       notes.txt
-        //       README.md
-        //    zebra.txt
+        // .hidden.txt
+        // Apple.txt
+        // banana.txt
+        // Documents/
+        // images/
+        // Cat.png
+        // cat.png
+        // Dog.png
+        // notes.txt
+        // README.md
+        // zebra.txt
 
         // Create "myFolder"
         File myFolder = new File(tempDir, "myFolder");
@@ -149,4 +153,265 @@ public class TruffulaPrinterTest {
         // Assert that the output matches the expected output exactly
         assertEquals(expected.toString(), output);
     }
+
+    @Test
+    public void testPrintTree_ExactOutput_WithCustomPrintStreamWithOutColor(@TempDir File tempDir) throws IOException {
+        // Build the example directory structure:
+        // myFolder/
+        // .hidden.txt
+        // Apple.txt
+        // banana.txt
+        // Documents/
+        // images/
+        // Cat.png
+        // cat.png
+        // Dog.png
+        // notes.txt
+        // README.md
+        // zebra.txt
+
+        // Create "myFolder"
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+
+        // Create visible files in myFolder
+        File apple = new File(myFolder, "Apple.txt");
+        File banana = new File(myFolder, "banana.txt");
+        File zebra = new File(myFolder, "zebra.txt");
+        apple.createNewFile();
+        banana.createNewFile();
+        zebra.createNewFile();
+
+        // Create a hidden file in myFolder
+        createHiddenFile(myFolder, ".hidden.txt");
+
+        // Create subdirectory "Documents" in myFolder
+        File documents = new File(myFolder, "Documents");
+        assertTrue(documents.mkdir(), "Documents directory should be created");
+
+        // Create files in Documents
+        File readme = new File(documents, "README.md");
+        File notes = new File(documents, "notes.txt");
+        readme.createNewFile();
+        notes.createNewFile();
+
+        // Create subdirectory "images" in Documents
+        File images = new File(documents, "images");
+        assertTrue(images.mkdir(), "images directory should be created");
+
+        // Create files in images
+        File cat = new File(images, "cat.png");
+        File dog = new File(images, "Dog.png");
+        cat.createNewFile();
+        dog.createNewFile();
+
+        // Set up TruffulaOptions with showHidden = false and useColor = true
+        TruffulaOptions options = new TruffulaOptions(myFolder, true, false);
+
+        // Capture output using a custom PrintStream
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        // Instantiate TruffulaPrinter with custom PrintStream
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        // Call printTree (output goes to printStream)
+        printer.printTree();
+
+        // Retrieve printed output
+        String output = baos.toString();
+        // String nl = System.lineSeparator();
+        // Assert that the output matches the expected output exactly
+        assertTrue(output.contains("myFolder/"));
+        assertTrue(output.contains("   Apple.txt"));
+        assertTrue(output.contains("   banana.txt"));
+        assertTrue(output.contains("   Documents/"));
+        assertTrue(output.contains("      images/"));
+        assertTrue(output.contains("         cat.png"));
+        assertTrue(output.contains("         Dog.png"));
+        assertTrue(output.contains("      notes.txt"));
+        assertTrue(output.contains("      README.md"));
+        assertTrue(output.contains("   zebra.txt"));
+
+    }
+
+    @Test
+    public void testPrintTree_ExactOutput_WithCustomPrintStreamHiddenFIleShowing(@TempDir File tempDir)
+            throws IOException {
+        // Build the example directory structure:
+        // myFolder/
+        // .hidden.txt
+        // Apple.txt
+        // banana.txt
+        // Documents/
+        // images/
+        // Cat.png
+        // cat.png
+        // Dog.png
+        // notes.txt
+        // README.md
+        // zebra.txt
+
+        // Create "myFolder"
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+
+        // Create visible files in myFolder
+        File apple = new File(myFolder, "Apple.txt");
+        File banana = new File(myFolder, "banana.txt");
+        File zebra = new File(myFolder, "zebra.txt");
+        apple.createNewFile();
+        banana.createNewFile();
+        zebra.createNewFile();
+
+        // Create a hidden file in myFolder
+        createHiddenFile(myFolder, ".hidden.txt");
+
+        // Create subdirectory "Documents" in myFolder
+        File documents = new File(myFolder, "Documents");
+        assertTrue(documents.mkdir(), "Documents directory should be created");
+
+        // Create files in Documents
+        File readme = new File(documents, "README.md");
+        File notes = new File(documents, "notes.txt");
+        readme.createNewFile();
+        notes.createNewFile();
+
+        // Create subdirectory "images" in Documents
+        File images = new File(documents, "images");
+        assertTrue(images.mkdir(), "images directory should be created");
+
+        // Create files in images
+        File cat = new File(images, "cat.png");
+        File dog = new File(images, "Dog.png");
+        cat.createNewFile();
+        dog.createNewFile();
+
+        // Set up TruffulaOptions with showHidden = false and useColor = true
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, false);
+
+        // Capture output using a custom PrintStream
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        // Instantiate TruffulaPrinter with custom PrintStream
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        // Call printTree (output goes to printStream)
+        printer.printTree();
+
+        // Retrieve printed output
+        String output = baos.toString();
+        String nl = System.lineSeparator();
+        // Assert that the output matches the expected output exactly
+
+        String expected = ConsoleColor.WHITE + "myFolder/" + nl + ConsoleColor.RESET +
+                ConsoleColor.WHITE + "   Apple.txt" + nl + ConsoleColor.RESET +
+                ConsoleColor.WHITE
+                + "   banana.txt" + nl + ConsoleColor.RESET +
+                ConsoleColor.WHITE
+                + "   Documents/" + nl + ConsoleColor.RESET +
+                ConsoleColor.WHITE
+                + "      images/" + nl + ConsoleColor.RESET +
+                ConsoleColor.WHITE
+                + "         cat.png" + nl + ConsoleColor.RESET +
+                ConsoleColor.WHITE
+                + "         Dog.png" + nl + ConsoleColor.RESET +
+                ConsoleColor.WHITE
+                + "      notes.txt" + nl + ConsoleColor.RESET +
+                ConsoleColor.WHITE
+                + "      README.md" + nl + ConsoleColor.RESET +
+                ConsoleColor.WHITE + "   zebra.txt" + nl + ConsoleColor.RESET;
+
+        assertEquals(expected, output);
+
+    }
+
+    @Test
+    public void testPrintTree_ExactOutput_WithColor(@TempDir File tempDir) throws IOException {
+        // Build the example directory structure:
+        // myFolder/
+        // .hidden.txt
+        // Apple.txt
+        // banana.txt
+        // Documents/
+        // images/
+        // Cat.png
+        // cat.png
+        // Dog.png
+        // notes.txt
+        // README.md
+        // zebra.txt
+
+        // Create "myFolder"
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+
+        // Create visible files in myFolder
+        File apple = new File(myFolder, "Apple.txt");
+        File banana = new File(myFolder, "banana.txt");
+        File zebra = new File(myFolder, "zebra.txt");
+        apple.createNewFile();
+        banana.createNewFile();
+        zebra.createNewFile();
+
+        // Create a hidden file in myFolder
+        createHiddenFile(myFolder, ".hidden.txt");
+
+        // Create subdirectory "Documents" in myFolder
+        File documents = new File(myFolder, "Documents");
+        assertTrue(documents.mkdir(), "Documents directory should be created");
+
+        // Create files in Documents
+        File readme = new File(documents, "README.md");
+        File notes = new File(documents, "notes.txt");
+        readme.createNewFile();
+        notes.createNewFile();
+
+        // Create subdirectory "images" in Documents
+        File images = new File(documents, "images");
+        assertTrue(images.mkdir(), "images directory should be created");
+
+        // Create files in images
+        File cat = new File(images, "cat.png");
+        File dog = new File(images, "Dog.png");
+        cat.createNewFile();
+        dog.createNewFile();
+
+        // Set up TruffulaOptions with showHidden = false and useColor = true
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, true);
+
+        // Capture output using a custom PrintStream
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        // Instantiate TruffulaPrinter with custom PrintStream
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        // Call printTree (output goes to printStream)
+        printer.printTree();
+
+        // Retrieve printed output
+        String output = baos.toString();
+        String nl = System.lineSeparator();
+
+        // Check that colors exist
+        assertTrue(output.contains(ConsoleColor.WHITE.toString()));
+        assertTrue(output.contains(ConsoleColor.PURPLE.toString()));
+        assertTrue(output.contains(ConsoleColor.YELLOW.toString()));
+
+        // Check that content exists
+        assertTrue(output.contains("myFolder/"));
+        assertTrue(output.contains("Apple.txt"));
+        assertTrue(output.contains("banana.txt"));
+        assertTrue(output.contains("Documents/"));
+        assertTrue(output.contains("images/"));
+        assertTrue(output.contains("cat.png"));
+        assertTrue(output.contains("Dog.png"));
+        assertTrue(output.contains("notes.txt"));
+        assertTrue(output.contains("README.md"));
+        assertTrue(output.contains("zebra.txt"));
+
+    }
+
 }
