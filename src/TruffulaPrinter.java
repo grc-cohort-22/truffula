@@ -1,5 +1,7 @@
+import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
+
 
 /**
  * TruffulaPrinter is responsible for printing a directory tree structure
@@ -112,7 +114,70 @@ public class TruffulaPrinter {
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
+    // out.println("printTree was called!");
+    // out.println("My options are: " + options);
+    boolean hidden = options.isShowHidden();
+    boolean color = options.isUseColor();
+    // for (ConsoleColor consoleColor : DEFAULT_COLOR_SEQUENCE) {
+    //   System.out.println(consoleColor + "test");
+    // }
+    
+    
+    
+    
+    
+   
+    printTreeHelper(options.getRoot(), 0, hidden,  color);
   }
-}
+
+  private void printTreeHelper(File directory, int depth, boolean hidden, boolean color ){
+    // System.out.println(hidden);
+    List<ConsoleColor> colors = colorSequence;
+    String indent = "   ".repeat(depth);
+    if (!color) {
+        out.setCurrentColor(ConsoleColor.RESET);;
+      } else if(depth % 3 == 0){
+        out.setCurrentColor(colors.get(0));
+      }else if(depth % 3 == 1){
+        out.setCurrentColor(colors.get(1));
+      }else if(depth % 3 == 2){
+        out.setCurrentColor(colors.get(2));}
+
+    if(directory.isDirectory()){ 
+  
+     
+      out.println(  indent + directory.getName() + "/");
+      
+    
+
+        File[] children = directory.listFiles();
+        if(children != null){
+          AlphabeticalFileSorter.sort(children);
+          for(File child : children){
+          
+           
+            if(!hidden){
+              if(child.getName().startsWith(".")){
+                continue;
+              }
+            }
+            
+          printTreeHelper(child, depth + 1, hidden, color);
+          
+          }
+        } 
+      } else {
+        
+          out.println(indent + directory.getName());
+        }
+
+    }
+    
+  }
+
+
+
+
+
+
+  
