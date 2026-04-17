@@ -144,8 +144,10 @@ public class TruffulaPrinter {
         out.setCurrentColor(ConsoleColor.PURPLE);
       } else if (layer % 3 == 2) {
         out.setCurrentColor(ConsoleColor.YELLOW);
+      } else {
+      out.setCurrentColor(ConsoleColor.WHITE);
       }
-    } else {
+    } else if(!options.isUseColor()) {
       out.setCurrentColor(ConsoleColor.WHITE);
     }
 
@@ -164,6 +166,8 @@ public class TruffulaPrinter {
     File[] neighbors = file.listFiles();
 
     if(neighbors == null) return;
+
+    AlphabeticalFileSorter.sort(neighbors);
 
     for(File neighbor : neighbors) {
       printTreeHelper(neighbor, layer + 1);

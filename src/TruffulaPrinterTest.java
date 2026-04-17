@@ -13,6 +13,7 @@ import java.nio.file.Paths;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class TruffulaPrinterTest {
 
@@ -181,26 +182,26 @@ public class TruffulaPrinterTest {
 
     @Test
     public void testIsFile(@TempDir File tempDir) throws IOException {
-    File myFolder = new File(tempDir, "myFolder/");
-    myFolder.mkdir();
+        File myFolder = new File(tempDir, "myFolder/");
+        myFolder.mkdir();
 
-    File file = new File(myFolder, "file.txt");
-    file.createNewFile();
-    TruffulaOptions options = new TruffulaOptions(myFolder, true, true);
+        File file = new File(myFolder, "file.txt");
+        file.createNewFile();
+        TruffulaOptions options = new TruffulaOptions(myFolder, true, true);
 
-    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    PrintStream ps = new PrintStream(baos);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
 
-    TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
 
-    printer.printTree();
+        printer.printTree();
 
-    String output = baos.toString();
+        String output = baos.toString();
 
-    assertTrue(output.contains("file.txt"));
-    // This test fails because there are not enough spaces when checking showing indentation shows the layer
-    // assertFalse(output.contains("  file.txt"));
-    assertFalse(output.contains("    file.txt"));
+        assertTrue(output.contains("file.txt"));
+        // This test fails because there are not enough spaces when checking showing indentation shows the layer
+        // assertFalse(output.contains("  file.txt"));
+        assertFalse(output.contains("    file.txt"));
     }
 
     @Test
@@ -264,5 +265,28 @@ public class TruffulaPrinterTest {
 
         assertTrue(output.contains("myFolder"));
         assertTrue(output.contains(".hidden.txt"));
+    }
+
+    @Test
+    public void testPrintTree_UsesColor(@TempDir File tempDir) throws IOException {
+        File root = new File(tempDir, "root");
+        root.mkdir();
+
+        File file = new File(root, "file.txt");
+        file.createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(root, true, true); // color ON
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, ps);
+
+        printer.printTree();
+
+        String output = baos.toString();
+
+        assertTrue(output.contains(ConsoleColor.WHITE.toString()));
+        assertTrue(output.contains(ConsoleColor.PURPLE.toString()));
     }
 }
