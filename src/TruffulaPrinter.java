@@ -1,4 +1,8 @@
+import java.io.File;
 import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -103,16 +107,67 @@ public class TruffulaPrinter {
    *    zebra.txt
    */
   public void printTree() {
-    // TODO: Implement this!
-    // REQUIRED: ONLY use java.io, DO NOT use java.nio
-    
+    File root = options.getRoot();
+    if(root == null || !root.exists()){
+      return;
+    }
+    printTree(root, 0);
+
+  }
+
+  private void printTree(File current, int depth){
+    if(!options.isShowHidden() && current.isHidden()){
+      return;
+    }
+    String indent = "   ".repeat(depth);
+    String name = current.getName();
+
+    if(current.isDirectory()){
+      name += "/";
+    }
+
+    ConsoleColor color;
+    if (options.isUseColor()) {
+    color = colorSequence.get(depth % colorSequence.size());
+    } else {
+    color = ConsoleColor.WHITE;
+    }
+
+    out.setCurrentColor(color);
+    out.println(indent + name, true);
+
+    if(!current.isDirectory()){
+      return;
+    }
+    File[] childrenArr = current.listFiles();
+    if (childrenArr == null) {
+    return;
+    }
+
+    List<File> filtered = new ArrayList<>();
+    for(File child: childrenArr){
+      if(options.isShowHidden() || !child.isHidden()){
+        filtered.add(child);
+      }
+      
+    }
+
+  File[] children = filtered.toArray(new File[0]);
+
+  children = AlphabeticalFileSorter.sort(children);
+  
+  for (File child: children){
+    printTree(child, depth + 1);
+  }
+
+    //out.println("printTree was called!");
+    //out.println("My options are: " + options);
+  }
     // Hints:
     // - Add a recursive helper method
     // - For Wave 6: Use AlphabeticalFileSorter
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
-  }
+  
 }
