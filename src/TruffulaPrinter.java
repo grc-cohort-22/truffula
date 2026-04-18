@@ -1,3 +1,5 @@
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.PrintStream;
 import java.util.List;
 
@@ -105,6 +107,7 @@ public class TruffulaPrinter {
   public void printTree() {
     // TODO: Implement this!
     // REQUIRED: ONLY use java.io, DO NOT use java.nio
+
     
     // Hints:
     // - Add a recursive helper method
@@ -112,7 +115,52 @@ public class TruffulaPrinter {
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
+    // out.println("printTree was called!");
+    // out.println("My options are: " + options);
+    int level = 0;
+    printTree(options.getRoot(), level);
   }
+
+  private void printTree(File root, int level) {
+    String indent = "";
+    for (int i = 0; i < level; i++) {
+      indent += "   ";
+    }
+
+    String name;
+    if (root.isDirectory()) {
+      name = indent + root.getName() + "/";
+    } else {
+      name = indent + root.getName();
+    }
+
+    printLine(name, level);
+    
+    if (root.isDirectory()) {
+      File[] rootList = root.listFiles();
+      // .listFiles() can return null sometimes so check
+      // if null just do nothing
+      if (rootList != null){
+        File[] sorted = AlphabeticalFileSorter.sort(rootList);
+
+        for (File file : sorted) {
+          if (!options.isShowHidden() && file.isHidden()) {
+            continue;
+          }
+          printTree(file, level + 1);
+        }
+      }
+
+      
+    }
+  }
+
+private void printLine(String text, int level) {
+  ConsoleColor color = options.isUseColor()
+      ? colorSequence.get(level % colorSequence.size())
+      : ConsoleColor.WHITE;
+
+  out.setCurrentColor(color);
+  out.println(text);
+}
 }
