@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
 
@@ -112,7 +113,52 @@ public class TruffulaPrinter {
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
-  }
+
+    // get the root folder, print the name and start 
+    // recurse traversal
+    File root = options.getRoot();
+    
+    // Root is always white. 
+    out.setCurrentColor(ConsoleColor.WHITE);
+    out.println(root.getName() + "/");
+
+    printTreeHelper(root, 1);
+}
+
+private void printTreeHelper(File folder, int depth) {
+    File[] files = folder.listFiles();
+    if (files == null) return;
+    
+    files = AlphabeticalFileSorter.sort(files);
+
+    for (File file : files) {
+        if (!options.isShowHidden() && file.isHidden()) {
+            continue;
+        }
+
+        //  Determine the color
+        ConsoleColor color = options.isUseColor() 
+            ? colorSequence.get(depth % colorSequence.size()) 
+            : ConsoleColor.WHITE;
+        out.setCurrentColor(color);
+
+        
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < depth; i++) {
+            line.append("   "); // the 3 spaces
+        }
+        line.append(file.getName());
+        if (file.isDirectory()) {
+            line.append("/");
+        }
+
+        // 3. Print the line. 
+        out.println(line.toString());
+
+        // 4. Recurse if directory
+        if (file.isDirectory()) {
+            printTreeHelper(file, depth + 1);
+        }
+    }
+}
 }
