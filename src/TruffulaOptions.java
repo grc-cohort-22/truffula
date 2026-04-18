@@ -101,11 +101,27 @@ public class TruffulaOptions  {
    * @throws FileNotFoundException if the directory cannot be found or if the path points to a file
    */
   public TruffulaOptions(String[] args) throws IllegalArgumentException, FileNotFoundException {
-    // TODO: Replace the below lines with your implementation
-    root = null;
-    showHidden = false;
-    useColor = false;
+  boolean shTemp = false;
+  boolean ucTemp = true;
+  File rTemp = null;
+
+  for (String arg : args) {
+    if (arg.equals("-h")) shTemp = true;
+    else if (arg.equals("-nc")) ucTemp = false;
+    else if (arg.startsWith("-")) throw new IllegalArgumentException();
+    else {
+      if (rTemp != null) throw new IllegalArgumentException();
+      rTemp = new File(arg);
+    }
   }
+
+  if (rTemp == null) throw new IllegalArgumentException();
+  if (!rTemp.exists() || !rTemp.isDirectory()) throw new FileNotFoundException();
+
+  this.root = rTemp;
+  this.showHidden = shTemp;
+  this.useColor = ucTemp;
+}
 
   /**
    * Constructs a TruffulaOptions object with explicit values.
