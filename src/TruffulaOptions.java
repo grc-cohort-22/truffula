@@ -1,5 +1,6 @@
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.lang.reflect.Array;
 
 /**
  * Represents configuration options for controlling how a directory tree is displayed.
@@ -102,9 +103,30 @@ public class TruffulaOptions  {
    */
   public TruffulaOptions(String[] args) throws IllegalArgumentException, FileNotFoundException {
     // TODO: Replace the below lines with your implementation
-    root = null;
-    showHidden = false;
-    useColor = false;
+
+    if(args.length > 3 || args.length == 0){
+      throw new IllegalArgumentException("Please input valid arguments");
+    }
+    root = new File(args[args.length-1]);
+    boolean colorUse = true;
+    boolean showHiddenFiles = false;
+    if(args.length > 1){
+      for(int i = 0; i < args.length-1; i++){
+        if(args[i].equals("-nc")){
+          colorUse = !colorUse;
+        }else if(args[i].equals("-h")){
+          showHiddenFiles = !showHiddenFiles;
+        }else{
+          throw new IllegalArgumentException("Please input valid arguments");
+        }
+      }
+    }else{
+      if(!root.exists() || !root.isDirectory()){
+        throw new FileNotFoundException("Given file does not exist" + args.length);
+      }
+    }
+    useColor = colorUse;
+    showHidden = showHiddenFiles;
   }
 
   /**

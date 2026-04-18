@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertLinesMatch;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TruffulaPrinterTest {
@@ -147,6 +148,202 @@ public class TruffulaPrinterTest {
         expected.append(purple).append("   zebra.txt").append(nl).append(reset);
 
         // Assert that the output matches the expected output exactly
+        assertEquals(expected.toString(), output);
+    }
+
+    @Test
+    public void testSimplePrintTree(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+
+        File apple = new File(myFolder, "Apple.txt");
+        File banana = new File(myFolder, "banana.txt");
+        File zebra = new File(myFolder, "zebra.txt");
+        apple.createNewFile();
+        banana.createNewFile();
+        zebra.createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, true);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        printer.printTree();
+
+        String output = baos.toString();
+        String nl = System.lineSeparator();
+
+        ConsoleColor reset = ConsoleColor.RESET;
+        ConsoleColor white = ConsoleColor.WHITE;
+        
+        StringBuilder expected = new StringBuilder();
+
+        expected.append(white).append("myFolder/").append(nl);
+        expected.append(reset).append("   Apple.txt").append(nl);
+        expected.append(reset).append("   banana.txt").append(nl);
+        expected.append(reset).append("   zebra.txt").append(nl);
+
+        assertEquals(expected.toString(), output);
+    }
+
+    @Test
+    public void testHidden(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+
+
+        createHiddenFile(myFolder, ".hidden.txt");
+        createHiddenFile(myFolder, ".ridden.txt");
+        createHiddenFile(myFolder, ".yidden.txt");
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, true, false);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        printer.printTree();
+
+        String output = baos.toString();
+        String nl = System.lineSeparator();
+
+        ConsoleColor reset = ConsoleColor.RESET;
+        ConsoleColor white = ConsoleColor.WHITE;
+        
+        StringBuilder expected = new StringBuilder();
+
+        expected.append(white).append("myFolder/").append(nl);
+        expected.append(white).append("   .hidden.txt").append(nl);
+        expected.append(white).append("   .ridden.txt").append(nl);
+        expected.append(white).append("   .yidden.txt").append(nl);
+
+        assertEquals(expected.toString(), output);
+    }
+    @Test
+    public void testHiddenFalse(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+
+        File unlovableChud = new File(myFolder, "theLoneChud.txt");
+        unlovableChud.createNewFile();
+        createHiddenFile(myFolder, ".hidden.txt");
+        createHiddenFile(myFolder, ".ridden.txt");
+        createHiddenFile(myFolder, ".yidden.txt");
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, false);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        printer.printTree();
+
+        String output = baos.toString();
+        String nl = System.lineSeparator();
+
+        ConsoleColor reset = ConsoleColor.RESET;
+        ConsoleColor white = ConsoleColor.WHITE;
+        
+        StringBuilder expected = new StringBuilder();
+
+        expected.append(white).append("myFolder/").append(nl);
+        expected.append(white).append("   theLoneChud.txt").append(nl);
+        
+
+        assertEquals(expected.toString(), output);
+    }
+    @Test
+    public void testCycle(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "White");
+        File myFolder2 = new File(myFolder, "Purple");
+        File myFolder3 = new File(myFolder2, "Yellow");
+        File myFolder4 = new File(myFolder3, "White");
+        File myFolder5 = new File(myFolder4, "Purple");
+        File myFolder6 = new File(myFolder5, "Yellow");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+        assertTrue(myFolder2.mkdir(), "myFolder should be created");
+        assertTrue(myFolder3.mkdir(), "myFolder should be created");
+        assertTrue(myFolder4.mkdir(), "myFolder should be created");
+        assertTrue(myFolder5.mkdir(), "myFolder should be created");
+        assertTrue(myFolder6.mkdir(), "myFolder should be created");
+
+
+        
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, true);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        printer.printTree();
+
+        String output = baos.toString();
+        String nl = System.lineSeparator();
+
+        ConsoleColor reset = ConsoleColor.RESET;
+        ConsoleColor white = ConsoleColor.WHITE;
+        ConsoleColor purple = ConsoleColor.PURPLE;
+        ConsoleColor yellow = ConsoleColor.YELLOW;
+        
+        StringBuilder expected = new StringBuilder();
+
+        expected.append(white).append("White/").append(nl).append(reset);
+        expected.append(purple).append("   Purple/").append(nl).append(reset);
+        expected.append(yellow).append("      Yellow/").append(nl).append(reset);
+        expected.append(white).append("         White/").append(nl).append(reset);
+        expected.append(purple).append("            Purple/").append(nl).append(reset);
+        expected.append(yellow).append("               Yellow/").append(nl).append(reset);
+
+        assertEquals(expected.toString(), output);
+    }
+    @Test
+    public void testSortedCorrect(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "B");
+        File myFolder2 = new File(myFolder, "A");
+        File myFolder3 = new File(myFolder, "E");
+        File myFolder4 = new File(myFolder, "C");
+        File myFolder5 = new File(myFolder, "F");
+        File myFolder6 = new File(myFolder, "D");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+        assertTrue(myFolder2.mkdir(), "myFolder should be created");
+        assertTrue(myFolder3.mkdir(), "myFolder should be created");
+        assertTrue(myFolder4.mkdir(), "myFolder should be created");
+        assertTrue(myFolder5.mkdir(), "myFolder should be created");
+        assertTrue(myFolder6.mkdir(), "myFolder should be created");
+
+
+        
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, false);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        printer.printTree();
+
+        String output = baos.toString();
+        String nl = System.lineSeparator();
+
+        ConsoleColor reset = ConsoleColor.RESET;
+        ConsoleColor white = ConsoleColor.WHITE;
+        
+        StringBuilder expected = new StringBuilder();
+
+        expected.append(white).append("B/").append(nl).append(reset);
+        expected.append(white).append("   A/").append(nl).append(reset);
+        expected.append(white).append("   C/").append(nl).append(reset);
+        expected.append(white).append("   D/").append(nl).append(reset);
+        expected.append(white).append("   E/").append(nl).append(reset);
+        expected.append(white).append("   F/").append(nl).append(reset);
+
         assertEquals(expected.toString(), output);
     }
 }

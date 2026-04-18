@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
 
@@ -111,8 +112,26 @@ public class TruffulaPrinter {
     // - For Wave 6: Use AlphabeticalFileSorter
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
+    AlphabeticalFileSorter sort = new AlphabeticalFileSorter();
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
+
+    printTreeHelper(options.getRoot(), "", 0, sort);
+  }
+  public void printTreeHelper(File root, String space, int color, AlphabeticalFileSorter sort){
+    ConsoleColor setColor = DEFAULT_COLOR_SEQUENCE.get(color);
+    out.println(setColor+space+root.getName()+"/");
+    for(File file : sort.sort(root.listFiles())){
+      if(file.isHidden() && options.isShowHidden() == false) continue;
+      if(color+1 > 2) color = -1;
+      if(options.isUseColor() == false) color = -1;
+      setColor = DEFAULT_COLOR_SEQUENCE.get(color+1);
+      if(file.isFile()){
+        out.println(setColor+space+"   "+file.getName());
+      }
+      if(file.isDirectory()){
+        printTreeHelper(file, (space+"   "), color+1, sort);
+      }
+    }
+    
   }
 }
