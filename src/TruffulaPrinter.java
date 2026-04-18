@@ -1,13 +1,13 @@
 import java.io.PrintStream;
 import java.util.List;
+import java.io.File;
 
 /**
  * TruffulaPrinter is responsible for printing a directory tree structure
  * with optional colored output. It supports sorting files and directories
  * in a case-insensitive manner and cycling through colors for visual clarity.
  */
-public class TruffulaPrinter {
-  
+public class TruffulaPrinter {  
   /**
    * Configuration options that determine how the tree is printed.
    */
@@ -103,16 +103,65 @@ public class TruffulaPrinter {
    *    zebra.txt
    */
   public void printTree() {
-    // TODO: Implement this!
-    // REQUIRED: ONLY use java.io, DO NOT use java.nio
-    
-    // Hints:
-    // - Add a recursive helper method
-    // - For Wave 6: Use AlphabeticalFileSorter
-    // DO NOT USE SYSTEM.OUT.PRINTLN
-    // USE out.println instead (will use your ColorPrinter)
+    printHelper(options.getRoot(), 0);
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
+    // TESTING OUT: .getName(), .isDirectory, .listFiles(), java.io.File
+    // System.out.println(options.getRoot());
+    // System.out.println(options.getRoot().isDirectory());
+    // java.io.File[] files = options.getRoot().listFiles();
+    // if (files != null) {
+    //     for (java.io.File file : files) {
+    //         System.out.println(file); // prints the File object's path
+    //     }
+    // }
   }
+
+  private void printHelper(File root, int level) {
+    // Start: java src/App.java -nc -h src
+    if (root.isHidden() && !options.isShowHidden()) {
+      return;
+    }
+    if (options.isUseColor()) {
+      if (level % 3 == 0) {
+      out.setCurrentColor(ConsoleColor.WHITE);
+      }
+      if (level % 3 == 1) {
+        out.setCurrentColor(ConsoleColor.PURPLE);
+      }
+      if (level % 3 == 2) {
+        out.setCurrentColor(ConsoleColor.YELLOW);
+      }
+    }
+    String indent = "   ";
+    //Grabs the last part of the path. for Ex: new File("C:/foo/bar.txt"), getName() returns "bar.txt" 
+    String name = root.getName();
+
+   //.isDirectory if and only if the file exists and is a directory.
+   // basically checks if root is a 
+
+   //if root is a directory that exist
+    if (root.isDirectory()) {
+      // print out the root directory in this format:
+      out.println(indent.repeat(level) + name + "/");
+      //.listFiles() returns an array of files inside root, only works on directory, hence why we checked it in the first place.
+      File[] files = root.listFiles();
+      
+      //create a new AlphabeticalFileSorter class
+      AlphabeticalFileSorter sorter = new AlphabeticalFileSorter();
+      
+      //if the root directory is NOT empty
+      if (files != null) {
+        File[] filesSorted = sorter.sort(files);
+        //start looping over each file and recursion
+        // for (File file : files) {
+        for (File file : filesSorted) {
+          printHelper(file, level + 1);
+        }
+      }
+    //if root is NOT a directory, meaning this is just a normal, then just print it out with the correct indentation
+    } else {
+      out.println(indent.repeat(level) + name);
+    }
+  }
+
 }
