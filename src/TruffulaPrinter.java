@@ -1,5 +1,6 @@
 import java.io.PrintStream;
 import java.util.List;
+import java.io.File;
 
 /**
  * TruffulaPrinter is responsible for printing a directory tree structure
@@ -112,7 +113,43 @@ public class TruffulaPrinter {
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
+    printTreeHelper(options.getRoot(), 0);
+  }
+
+  private void printTreeHelper(File file, int depth) {
+    String indent = "";
+
+    for (int i = 0; i < depth; i++) {
+      indent += "   ";
+    }
+
+    String name = file.getName();
+
+    if (file.isDirectory()) {
+      name += "/";
+    }
+
+    if (options.isUseColor()) {
+      ConsoleColor color = colorSequence.get(depth % colorSequence.size());
+      out.setCurrentColor(color);
+    } else {
+      out.setCurrentColor(ConsoleColor.WHITE);
+    }
+    
+    out.println(indent + name);
+
+    if (file.isDirectory()) {
+      File[] children = file.listFiles();
+
+      if (children != null) {
+        children = AlphabeticalFileSorter.sort(children);
+        for (File child : children) {
+          if (!options.isShowHidden() && child.getName().startsWith(".")) {
+            continue;
+          }
+          printTreeHelper(child, depth + 1);
+        }
+      }
+    }
   }
 }

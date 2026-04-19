@@ -149,4 +149,219 @@ public class TruffulaPrinterTest {
         // Assert that the output matches the expected output exactly
         assertEquals(expected.toString(), output);
     }
+
+    @Test
+    public void testPrintTree_Simple(@TempDir File tempDir) throws IOException {
+        // Arrange
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir());
+
+        File file = new File(myFolder, "textFile.txt");
+        file.createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, false);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        // Act 
+        printer.printTree();
+
+        // Retrieve printed output
+        System.out.println(baos.toString());
+        String output = baos.toString().replaceAll("\u001B\\[[0-9;]*m", "");
+        String nl = System.lineSeparator();
+
+        // Expected output
+        StringBuilder expected = new StringBuilder();
+        expected.append("myFolder/").append(nl);
+        expected.append("   textFile.txt").append(nl);
+
+        // Assert 
+        assertEquals(expected.toString(), output);
+    }
+
+    @Test
+    public void testPrintTree_Nested(@TempDir File tempDir) throws IOException {
+        // Arrange
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir());
+
+        File subFolder = new File(myFolder, "subFolder");
+        assertTrue(subFolder.mkdir());
+
+        File file = new File(subFolder, "textFile.txt");
+        file.createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, false);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        // Act 
+        printer.printTree();
+
+        // Retrieve printed output
+        System.out.println(baos.toString());
+        String output = baos.toString().replaceAll("\u001B\\[[0-9;]*m", "");
+        String nl = System.lineSeparator();
+
+        // Expected output
+        StringBuilder expected = new StringBuilder();
+        expected.append("myFolder/").append(nl);
+        expected.append("   subFolder/").append(nl);
+        expected.append("      textFile.txt").append(nl);
+
+        // Assert 
+        assertEquals(expected.toString(), output);
+    }
+
+    @Test
+    public void testHiddenFiles_Excluded(@TempDir File tempDir) throws IOException {
+        // Arrange
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir());
+
+        File seeable = new File(myFolder, "seeable.txt");
+        seeable.createNewFile();
+
+        File hidden = createHiddenFile(myFolder, ".hidden.txt");
+        
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, false);
+        
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+        
+        // Act
+        printer.printTree();
+
+        System.out.println(baos.toString());
+        String output = baos.toString().replaceAll("\u001B\\[[0-9;]*m", "");;
+        String nl = System.lineSeparator();
+
+        StringBuilder expected = new StringBuilder();
+        expected.append("myFolder/").append(nl);
+        expected.append("   seeable.txt").append(nl);
+
+        // Assert
+        assertEquals(expected.toString(), output);
+    }
+
+    @Test
+    public void testHiddenFiles_Included(@TempDir File tempDir) throws IOException {
+        // Arrange
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir());
+
+        File seeable = new File(myFolder, "seeable.txt");
+        seeable.createNewFile();
+
+        File hidden = createHiddenFile(myFolder, ".hidden.txt");
+        
+        TruffulaOptions options = new TruffulaOptions(myFolder, true, false);
+        
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+        
+        // Act
+        printer.printTree();
+
+        System.out.println(baos.toString());
+        String output = baos.toString().replaceAll("\u001B\\[[0-9;]*m", "");;
+        String nl = System.lineSeparator();
+
+        StringBuilder expected = new StringBuilder();
+        expected.append("myFolder/").append(nl);
+        expected.append("   .hidden.txt").append(nl);
+        expected.append("   seeable.txt").append(nl);
+
+        // Assert
+        assertEquals(expected.toString(), output);
+    }
+
+    @Test 
+    public void testColorOutput_Basic(@TempDir File tempDir) throws IOException {
+        // Arrange
+        File myFolder = new File (tempDir, "myFolder");
+        assertTrue(myFolder.mkdir());
+
+        File file = new File(myFolder, "file.txt");
+        file.createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, true);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        // Act
+        printer.printTree();
+
+        String output = baos.toString();
+        String nl = System.lineSeparator();
+
+        ConsoleColor white = ConsoleColor.WHITE;
+        ConsoleColor purple = ConsoleColor.PURPLE;
+        ConsoleColor reset = ConsoleColor.RESET;
+
+        StringBuilder expected = new StringBuilder();
+
+        expected.append(white).append("myFolder/").append(nl).append(reset);
+        expected.append(purple).append("   file.txt").append(nl).append(reset);
+
+        // Assert
+        assertEquals(expected.toString(), output);
+
+    }
+
+    @Test 
+    public void testColorOutput_NestedStructure(@TempDir File tempDir) throws IOException {
+        // Arrange
+        File myFolder = new File (tempDir, "myFolder");
+        assertTrue(myFolder.mkdir());
+
+        File subFolder = new File (myFolder, "subFolder");
+        assertTrue(subFolder.mkdir());
+
+        File file = new File(subFolder, "file.txt");
+        file.createNewFile();
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, true);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        // Act
+        printer.printTree();
+
+        String output = baos.toString();
+        String nl = System.lineSeparator();
+
+        ConsoleColor white = ConsoleColor.WHITE;
+        ConsoleColor purple = ConsoleColor.PURPLE;
+        ConsoleColor yellow = ConsoleColor.YELLOW;
+        ConsoleColor reset = ConsoleColor.RESET;
+
+        StringBuilder expected = new StringBuilder();
+
+        expected.append(white).append("myFolder/").append(nl).append(reset);
+        expected.append(purple).append("   subFolder/").append(nl).append(reset);
+        expected.append(yellow).append("      file.txt").append(nl).append(reset);
+
+        // Assert
+        assertEquals(expected.toString(), output);
+
+    }
+    
 }
