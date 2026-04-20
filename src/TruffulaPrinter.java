@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
 
@@ -112,7 +113,69 @@ public class TruffulaPrinter {
     // DO NOT USE SYSTEM.OUT.PRINTLN
     // USE out.println instead (will use your ColorPrinter)
 
-    out.println("printTree was called!");
-    out.println("My options are: " + options);
+    // out.println("printTree was called!");
+    // out.println("My options are: " + options);
+
+    File root = options.getRoot();
+    printTreeHelper(root, 0);
+  }
+
+  public void printTreeHelper(File root, int level) {
+    if (root == null || !root.isDirectory()) return;
+    out.println(colors(root.getName(), level) + root.getName() + (root.isDirectory() ? "/" : "" ));
+    
+    File[] files = root.listFiles();
+    AlphabeticalFileSorter.sort(files);
+    
+    if (files == null) return;
+
+    for(File f: files){
+      if (!f.isDirectory()) {
+        if (options.isShowHidden()) {
+          out.println(colors(f.getName(), level + 1) + f.getName());
+        } else {
+          if (f.getName().charAt(0) != '.') {
+            out.println(colors(f.getName(), level + 1) + f.getName());
+          }
+        }
+      }
+
+      if (f.isDirectory()) {
+        printTreeHelper(f, level + 1);
+      }
+    }
+  }
+
+  public static String indentation(int numberOfSpacing, String name) {
+    StringBuilder indents = new StringBuilder();
+    
+    for(int i = 0; i < numberOfSpacing; i++) {
+      indents.append("   ");
+    }
+    String indentsToReturn = "" + indents;
+
+    return indentsToReturn;
+  }
+
+  public String colors(String name, int level){
+    String indents = indentation(level, name);
+
+    if (!options.isUseColor()) {
+      out.setCurrentColor(ConsoleColor.WHITE);
+      return indents;
+    }
+    
+    int mod = level % 3;
+    if (mod == 0) {
+      out.setCurrentColor(ConsoleColor.WHITE);
+      return indents;
+    } else if(mod == 1) {
+      out.setCurrentColor(ConsoleColor.PURPLE);
+      return indents;
+    } else {
+      out.setCurrentColor(ConsoleColor.YELLOW);
+      return indents;
+    } 
+    
   }
 }
