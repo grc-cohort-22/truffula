@@ -15,6 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TruffulaPrinterTest {
 
+    private static String withoutAnsiCodes(String text) {
+        return text.replaceAll("\033\\[[;\\d]*m", "");
+    }
+
     /**
      * Checks if the current operating system is Windows.
      *
@@ -58,6 +62,105 @@ public class TruffulaPrinterTest {
             Files.setAttribute(path, "dos:hidden", Boolean.TRUE, LinkOption.NOFOLLOW_LINKS);
         }
         return hidden;
+    }
+
+    @Test
+    public void testPrintTree_BasicDirectoryTree(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+
+        File documents = new File(myFolder, "Documents");
+        assertTrue(documents.mkdir(), "Documents directory should be created");
+
+        File notes = new File(documents, "notes.txt");
+        assertTrue(notes.createNewFile(), "notes.txt should be created");
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, true);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        printer.printTree();
+
+        String nl = System.lineSeparator();
+        String expected = "myFolder/" + nl
+                + "   Documents/" + nl
+                + "      notes.txt" + nl;
+
+        assertEquals(expected, withoutAnsiCodes(baos.toString()));
+    }
+
+    @Test
+    public void testPrintTree_DoesNotShowHiddenFilesByDefault(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+
+        File visible = new File(myFolder, "visible.txt");
+        assertTrue(visible.createNewFile(), "visible.txt should be created");
+        createHiddenFile(myFolder, ".hidden.txt");
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, true);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        printer.printTree();
+
+        String output = withoutAnsiCodes(baos.toString());
+
+        assertTrue(output.contains("visible.txt"));
+        assertTrue(!output.contains(".hidden.txt"));
+    }
+
+    @Test
+    public void testPrintTree_UsesColorsByDepth(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+
+        File documents = new File(myFolder, "Documents");
+        assertTrue(documents.mkdir(), "Documents directory should be created");
+
+        File notes = new File(documents, "notes.txt");
+        assertTrue(notes.createNewFile(), "notes.txt should be created");
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, true);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        printer.printTree();
+
+        String nl = System.lineSeparator();
+        String expected = ConsoleColor.WHITE + "myFolder/" + nl + ConsoleColor.RESET
+                + ConsoleColor.PURPLE + "   Documents/" + nl + ConsoleColor.RESET
+                + ConsoleColor.YELLOW + "      notes.txt" + nl + ConsoleColor.RESET;
+
+        assertEquals(expected, baos.toString());
+    }
+
+    @Test
+    public void testPrintTree_SortsFilesAlphabetically(@TempDir File tempDir) throws IOException {
+        File myFolder = new File(tempDir, "myFolder");
+        assertTrue(myFolder.mkdir(), "myFolder should be created");
+
+        File zebra = new File(myFolder, "zebra.txt");
+        File apple = new File(myFolder, "Apple.txt");
+        assertTrue(zebra.createNewFile(), "zebra.txt should be created");
+        assertTrue(apple.createNewFile(), "Apple.txt should be created");
+
+        TruffulaOptions options = new TruffulaOptions(myFolder, false, true);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream printStream = new PrintStream(baos);
+        TruffulaPrinter printer = new TruffulaPrinter(options, printStream);
+
+        printer.printTree();
+
+        String nl = System.lineSeparator();
+        String expected = "myFolder/" + nl
+                + "   Apple.txt" + nl
+                + "   zebra.txt" + nl;
+
+        assertEquals(expected, withoutAnsiCodes(baos.toString()));
     }
 
     @Test
